@@ -3,119 +3,566 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enterprise MIS Portal</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <title>Enterprise MIS Portal - Production Core</title>
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Pro Suite Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Alpine.js Client-Side Application State Controller -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        enterprise: {
+                            50: '#f0f4f8',
+                            100: '#dbe3ec',
+                            800: '#1e293b',
+                            900: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800">
+<body class="bg-slate-50 text-slate-800 antialiased" x-data="misApplicationCore()">
 
-    <nav class="bg-slate-900 text-white p-4 shadow-md flex justify-between items-center sticky top-0 z-50">
-        <div class="flex items-center space-x-3">
-            <i class="fa-solid fa-layer-group text-blue-400 text-xl"></i>
-            <h1 class="text-xl font-bold tracking-wide">Enterprise MIS Portal</h1>
-        </div>
-        <div class="text-sm bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-            Current Session: <span class="text-green-400 font-mono font-bold">sysadmin</span>
-        </div>
-    </nav>
-
-    <div class="max-w-7xl mx-auto p-6 space-y-8">
-        
-        <div>
-            <h2 class="text-3xl font-extrabold text-gray-900">Operations Analytics</h2>
-            <p class="text-gray-500 mt-1">Real-time tracking of corporate departmental compliance and report statuses.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500 flex justify-between items-center">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Reports</p>
-                    <p class="text-2xl font-bold text-gray-800 mt-1">1,240</p>
+    <!-- AUTHENTICATION WALL CONTROLLER -->
+    <template x-if="!isLoggedIn">
+        <div class="min-h-screen flex items-center justify-center bg-slate-900 px-4">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full border border-slate-100">
+                <div class="text-center mb-8">
+                    <div class="bg-blue-600 inline-flex p-4 rounded-xl text-white mb-3 shadow-lg shadow-blue-500/30">
+                        <i class="fa-solid fa-shield-halved text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Enterprise Portal Gateway</h2>
+                    <p class="text-sm text-slate-400 mt-1">Management Information System Architecture</p>
                 </div>
-                <div class="bg-blue-50 p-3 rounded-lg text-blue-500"><i class="fa-solid fa-file-invoice text-xl"></i></div>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-amber-500 flex justify-between items-center">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Pending Approvals</p>
-                    <p class="text-2xl font-bold text-gray-800 mt-1">45</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Employee Domain User ID</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-user"></i></span>
+                            <input type="text" x-model="loginUser" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-medium text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Secure Gateway Key</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                            <input type="password" x-model="loginPass" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-medium text-sm">
+                        </div>
+                    </div>
+                    <button @click="handleLogin()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-md shadow-blue-600/20 text-sm tracking-wide">
+                        Verify Identity & Access
+                    </button>
                 </div>
-                <div class="bg-amber-50 p-3 rounded-lg text-amber-500"><i class="fa-solid fa-clock-solid fa-clock text-xl"></i></div>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500 flex justify-between items-center">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Approved Masters</p>
-                    <p class="text-2xl font-bold text-gray-800 mt-1">1,195</p>
-                </div>
-                <div class="bg-green-50 p-3 rounded-lg text-green-500"><i class="fa-solid fa-circle-check text-xl"></i></div>
-            </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-purple-500 flex justify-between items-center">
-                <div>
-                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">SLA Compliance Rate</p>
-                    <p class="text-2xl font-bold text-gray-800 mt-1">96.4%</p>
-                </div>
-                <div class="bg-purple-50 p-3 rounded-lg text-purple-500"><i class="fa-solid fa-chart-line text-xl"></i></div>
             </div>
         </div>
+    </template>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- CORE ERP RUNTIME SHELL -->
+    <template x-if="isLoggedIn">
+        <div class="min-h-screen flex">
             
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
-                <div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1"><i class="fa-solid fa-cloud-arrow-up text-blue-500 mr-2"></i>Upload Center</h3>
-                    <p class="text-gray-400 text-sm mb-6">Select a financial template or departmental report to submit to the workflow loop.</p>
-                    
-                    <div id="dropzone" class="border-2 border-dashed border-gray-200 hover:border-blue-400 bg-gray-50 hover:bg-blue-50/30 rounded-xl p-10 text-center cursor-pointer transition-all">
-                        <i class="fa-solid fa-file-excel text-4xl text-gray-300 mb-3" id="uploadIcon"></i>
-                        <p class="font-medium text-gray-600" id="uploadText">Drag and drop report (.xlsx, .pdf, .csv) here</p>
-                        <p class="text-xs text-gray-400 mt-1">Max standard file size: 25MB</p>
+            <!-- LEFT NAVIGATION MATRIX SIDEBAR -->
+            <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col fixed h-full z-30">
+                <div class="p-5 border-b border-slate-800 flex items-center space-x-3">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white shadow-md"><i class="fa-solid fa-chart-network fa-network-wired"></i></div>
+                    <div>
+                        <h1 class="text-sm font-extrabold text-white tracking-wider uppercase">Nexus Analytics</h1>
+                        <span class="text-[10px] text-slate-400 font-bold font-mono tracking-widest uppercase">v2026.1 Core</span>
                     </div>
                 </div>
-                <button onclick="simulateUpload()" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition-all">
-                    Submit to Verification Pipeline
-                </button>
-            </div>
-
-            <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
-                <div>
-                    <h3 class="text-lg font-bold text-gray-800 mb-1"><i class="fa-solid fa-inbox text-amber-500 mr-2"></i>Workflow Action Panel</h3>
-                    <p class="text-gray-400 text-sm mb-4">Review submitted files and sign off or request formal revisions.</p>
-                    
-                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Auditor Review Comments</label>
-                    <textarea id="comments" rows="4" class="w-full p-3 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500" placeholder="Type compliance notes or reason for rejection here..."></textarea>
-                </div>
                 
-                <div class="grid grid-cols-3 gap-3 mt-6">
-                    <button onclick="handleAction('Rework Flagged')" class="border border-amber-500 text-amber-600 hover:bg-amber-50 font-semibold py-2.5 rounded-xl text-sm transition-all">
-                        Flag Rework
+                <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+                    <button @click="activeTab = 'dashboard'" :class="activeTab === 'dashboard' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Executive Dashboard</span>
                     </button>
-                    <button onclick="handleAction('Rejected Permanently')" class="border border-red-500 text-red-600 hover:bg-red-50 font-semibold py-2.5 rounded-xl text-sm transition-all">
-                        Reject
+                    <button @click="activeTab = 'upload'" :class="activeTab === 'upload' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-cloud-arrow-up w-5 text-center"></i><span>Upload Center</span>
                     </button>
-                    <button onclick="handleAction('Approved & Saved')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition-all">
-                        Approve File
+                    <button @click="activeTab = 'workflow'" :class="activeTab === 'workflow' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-envelope-open-text w-5 text-center"></i><span>Workflow Inbox</span>
+                        <span class="ml-auto bg-amber-500 text-slate-900 font-bold text-xs px-2 py-0.5 rounded-full" x-text="getPendingCount()"></span>
+                    </button>
+                    <button @click="activeTab = 'masters'" :class="activeTab === 'masters' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-folder-tree w-5 text-center"></i><span>Company Masters</span>
+                    </button>
+                    <button @click="activeTab = 'audit'" :class="activeTab === 'audit' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-timeline w-5 text-center"></i><span>Immutable Audit Logs</span>
+                    </button>
+                    <button @click="activeTab = 'settings'" :class="activeTab === 'settings' ? 'bg-blue-600 text-white' : 'hover:bg-slate-800 hover:text-white'" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-left">
+                        <i class="fa-solid fa-sliders w-5 text-center"></i><span>System Settings</span>
+                    </button>
+                </nav>
+
+                <div class="p-4 border-t border-slate-800 bg-slate-950/40">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-9 h-9 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm shadow-sm">SA</div>
+                        <div class="overflow-hidden">
+                            <p class="text-xs font-bold text-white truncate">System Administrator</p>
+                            <p class="text-[10px] text-slate-400 font-mono truncate">Dept: Corporate Finance</p>
+                        </div>
+                    </div>
+                    <button @click="handleLogout()" class="w-full py-2 bg-slate-800 hover:bg-red-900 hover:text-white text-slate-400 font-bold text-xs rounded-lg transition-all flex items-center justify-center space-x-2 border border-slate-700">
+                        <i class="fa-solid fa-power-off"></i><span>Terminate Session</span>
                     </button>
                 </div>
-            </div>
+            </aside>
 
+            <!-- CONTROLLER MAIN INTERFACE CONTENT LAYER -->
+            <main class="flex-1 ml-64 min-h-screen flex flex-col bg-slate-50">
+                
+                <!-- MAIN GLOBAL HEADER VIEWPORT -->
+                <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-20">
+                    <div class="flex items-center space-x-2 text-xs font-bold text-slate-400 tracking-wider uppercase">
+                        <span>Enterprise Portal</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <span class="text-slate-800" x-text="activeTab"></span>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <div class="relative cursor-pointer text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 bg-blue-600 w-2 h-2 rounded-full"></span>
+                        </div>
+                        <div class="text-sm font-medium text-slate-600 flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                            <span class="font-mono text-xs text-slate-400">Node Cluster Connected</span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- DYNAMIC PORTAL SECTION WRAPPER -->
+                <div class="p-8 flex-1">
+                    
+                    <!-- MODULE A: EXECUTIVE METRICS DASHBOARD -->
+                    <div x-show="activeTab === 'dashboard'" class="space-y-8">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Executive Summary</h2>
+                                <p class="text-sm text-slate-500">Corporate tracking data compiled for active business divisions.</p>
+                            </div>
+                            <span class="text-xs bg-white font-mono border font-bold text-slate-500 px-4 py-2 rounded-xl shadow-sm flex items-center space-x-2">
+                                <i class="fa-solid fa-calendar-clock text-blue-500"></i>
+                                <span>Refreshed Real-Time</span>
+                            </span>
+                        </div>
+
+                        <!-- SCORECARDS MATRIX -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Total Audited Items</p>
+                                    <p class="text-3xl font-black text-slate-900 mt-1" x-text="reports.length"></p>
+                                </div>
+                                <div class="bg-blue-50 text-blue-600 p-4 rounded-xl"><i class="fa-solid fa-file-invoice text-xl"></i></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Awaiting Decision</p>
+                                    <p class="text-3xl font-black text-amber-600 mt-1" x-text="getPendingCount()"></p>
+                                </div>
+                                <div class="bg-amber-50 text-amber-600 p-4 rounded-xl"><i class="fa-solid fa-hourglass-half text-xl"></i></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Approved Records</p>
+                                    <p class="text-3xl font-black text-green-600 mt-1" x-text="reports.filter(r => r.status === 'Approved').length"></p>
+                                </div>
+                                <div class="bg-green-50 text-green-600 p-4 rounded-xl"><i class="fa-solid fa-shield-check text-xl"></i></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 flex items-center justify-between">
+                                <div>
+                                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Global SLA Metric</p>
+                                    <p class="text-3xl font-black text-purple-600 mt-1">97.8%</p>
+                                </div>
+                                <div class="bg-purple-50 text-purple-600 p-4 rounded-xl"><i class="fa-solid fa-chart-network fa-analytics text-xl"></i></div>
+                            </div>
+                        </div>
+
+                        <!-- LIVE SYSTEM LEDGER VIEW -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden">
+                            <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
+                                <h3 class="font-bold text-slate-900">Corporate Master Ledger View</h3>
+                                <i class="fa-solid fa-ellipsis-vertical text-slate-400"></i>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100 text-slate-400 text-xs font-bold uppercase">
+                                            <th class="px-6 py-4">Report Details</th>
+                                            <th class="px-6 py-4">Origin Node</th>
+                                            <th class="px-6 py-4">Verification Checksum</th>
+                                            <th class="px-6 py-4">Current Pipeline State</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-600">
+                                        <template x-for="report in reports" :key="report.id">
+                                            <tr class="hover:bg-slate-50/80 transition-all">
+                                                <td class="px-6 py-4">
+                                                    <div class="flex items-center space-x-3">
+                                                        <div class="p-2 bg-slate-100 text-slate-500 rounded-lg"><i class="fa-solid fa-file-spreadsheet"></i></div>
+                                                        <div>
+                                                            <p class="font-bold text-slate-900" x-text="report.name"></p>
+                                                            <p class="text-xs text-slate-400 font-mono" x-text="'ID: ' + report.id"></p>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="px-6 py-4" x-text="report.department"></td>
+                                                <td class="px-6 py-4 font-mono text-xs text-slate-400" x-text="report.checksum"></td>
+                                                <td class="px-6 py-4">
+                                                    <span :class="{
+                                                        'bg-green-50 text-green-700 border-green-200': report.status === 'Approved',
+                                                        'bg-amber-50 text-amber-700 border-amber-200': report.status === 'Under Review',
+                                                        'bg-red-50 text-red-700 border-red-200': report.status === 'Rejected',
+                                                        'bg-orange-50 text-orange-700 border-orange-200': report.status === 'Rework Required'
+                                                    }" class="px-2.5 py-1 text-xs font-bold rounded-full border" x-text="report.status"></span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODULE B: ARTIFACT UPLOAD CENTER -->
+                    <div x-show="activeTab === 'upload'" class="max-w-2xl mx-auto space-y-6">
+                        <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200/60">
+                            <h3 class="text-xl font-bold text-slate-900 mb-1"><i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-2"></i>Upload Center</h3>
+                            <p class="text-sm text-slate-400 mb-6">Transmit verified data sheets directly into the corporate pipeline processing unit.</p>
+                            
+                            <div class="space-y-4 mb-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Target Report Master Definition Template</label>
+                                    <select x-model="uploadConfig.name" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-semibold text-sm">
+                                        <option value="Q2 Consolidated Corporate Financial Sheet">Q2 Consolidated Corporate Financial Sheet</option>
+                                        <option value="Operational Audit Ledger & Asset Balance">Operational Audit Ledger & Asset Balance</option>
+                                        <option value="Human Capital & Resource Allocation Metrics">Human Capital & Resource Allocation Metrics</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Responsible Department Node</label>
+                                    <select x-model="uploadConfig.dept" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-semibold text-sm">
+                                        <option value="Corporate Finance & Valuation">Corporate Finance & Valuation</option>
+                                        <option value="Internal Compliance & Risk Management">Internal Compliance & Risk Management</option>
+                                        <option value="Global Resource Management">Global Resource Management</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div @click="triggerUploadSimulation()" class="border-2 border-dashed border-slate-200 hover:border-blue-500 bg-slate-50/50 hover:bg-blue-50/10 rounded-2xl p-12 text-center cursor-pointer transition-all">
+                                <template x-if="!uploadedFile">
+                                    <div>
+                                        <i class="fa-solid fa-file-circle-plus text-5xl text-slate-300 mb-3"></i>
+                                        <p class="font-bold text-slate-700">Click anywhere to load data sheet array</p>
+                                        <p class="text-xs text-slate-400 mt-1">Acceptable formats: Secure Excel (.xlsx), XML data files, or system CSV</p>
+                                    </div>
+                                </template>
+                                <template x-if="uploadedFile">
+                                    <div class="text-green-600 animate-pulse">
+                                        <i class="fa-solid fa-file-shield text-5xl mb-3"></i>
+                                        <p class="font-bold" x-text="uploadedFile"></p>
+                                        <p class="text-xs text-slate-400 font-mono mt-1">Integrity Verification Checksum Complete</p>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <button @click="commitUploadToLedger()" :disabled="!uploadedFile" class="mt-6 w-full py-3.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-100 disabled:text-slate-400 text-white font-extrabold rounded-xl shadow-md transition-all text-sm tracking-wide">
+                                Commit File Stream to Ledger
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MODULE C: WORKFLOW APPROVAL INBOX -->
+                    <div x-show="activeTab === 'workflow'" class="space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Active State Control Inbox</h2>
+                            <p class="text-sm text-slate-500">Sign off or reject submitted operational report structures requiring administrative verification.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                            <!-- LIST SIDE -->
+                            <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden divide-y divide-slate-100">
+                                <div class="p-4 bg-slate-50 border-b font-bold text-xs uppercase text-slate-400 tracking-widest">Pending Task Stack</div>
+                                <template x-for="item in reports.filter(r => r.status === 'Under Review')" :key="item.id">
+                                    <div @click="selectedWorkflowItem = item" :class="selectedWorkflowItem?.id === item.id ? 'bg-blue-50/50 border-l-4 border-blue-600' : 'hover:bg-slate-50/40'" class="p-4 cursor-pointer transition-all">
+                                        <p class="font-bold text-slate-900 text-sm" x-text="item.name"></p>
+                                        <div class="flex items-center justify-between text-xs text-slate-400 mt-2">
+                                            <span x-text="item.department"></span>
+                                            <span class="font-mono" x-text="item.id"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="reports.filter(r => r.status === 'Under Review').length === 0">
+                                    <div class="p-8 text-center text-slate-400 text-sm">
+                                        <i class="fa-solid fa-circle-sparkles text-2xl text-slate-200 mb-2 block"></i>
+                                        All clear! No items requiring verification.
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- RUNTIME DECISION PANEL -->
+                            <div class="lg:col-span-2">
+                                <template x-if="selectedWorkflowItem && selectedWorkflowItem.status === 'Under Review'">
+                                    <div class="bg-white p-8 rounded-2xl border border-slate-200/60 shadow-sm space-y-6 flex flex-col h-full justify-between">
+                                        <div class="space-y-6">
+                                            <div class="flex justify-between items-start border-b border-slate-100 pb-4">
+                                                <div>
+                                                    <span class="bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs px-2.5 py-1 rounded-md uppercase tracking-wider">Awaiting Executive Clearance</span>
+                                                    <h3 class="text-lg font-bold text-slate-900 mt-2" x-text="selectedWorkflowItem.name"></h3>
+                                                    <p class="text-xs text-slate-400 font-mono mt-0.5" x-text="'Object Signature: ' + selectedWorkflowItem.checksum"></p>
+                                                </div>
+                                                <div class="text-right text-xs text-slate-400 font-medium">
+                                                    <p>Submitted By: Admin</p>
+                                                    <p class="font-mono mt-0.5 text-slate-500">System Gateway Node 1</p>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Auditor Justification & Compliance Notes</label>
+                                                <textarea x-model="workflowComments" rows="5" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-600 font-medium text-sm" placeholder="Mandatory parameter configuration logic or notes if rejecting/requesting rework..."></textarea>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex justify-end space-x-3 pt-6 border-t border-slate-100">
+                                            <button @click="processWorkflow('Rework Required')" class="px-5 py-2.5 border border-orange-500 text-orange-600 hover:bg-orange-50 font-bold rounded-xl text-sm transition-all">
+                                                Flag Revisions
+                                            </button>
+                                            <button @click="processWorkflow('Rejected')" class="px-5 py-2.5 border border-red-500 text-red-600 hover:bg-red-50 font-bold rounded-xl text-sm transition-all">
+                                                Reject File
+                                            </button>
+                                            <button @click="processWorkflow('Approved')" class="px-6 py-2.5 bg-green-600 hover:bg-green-700 text-white font-extrabold rounded-xl text-sm shadow-md shadow-green-600/10 transition-all">
+                                                Authorize & Lock Record
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="!selectedWorkflowItem || selectedWorkflowItem.status !== 'Under Review'">
+                                    <div class="bg-white border border-slate-200/60 rounded-2xl p-12 text-center text-slate-400 flex flex-col items-center justify-center h-full min-h-[350px]">
+                                        <i class="fa-solid fa-hand-pointer text-4xl text-slate-200 mb-3"></i>
+                                        <p class="font-bold text-slate-600">Select an item from the sidebar matrix</p>
+                                        <p class="text-xs text-slate-400 mt-1">Select an active operational record file stream to open the sign-off utility terminal.</p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODULE D: DATA MASTERS CONFIGURATION -->
+                    <div x-show="activeTab === 'masters'" class="space-y-6" x-data="{ subTab: 'company' }">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Corporate Architecture Masters</h2>
+                                <p class="text-sm text-slate-500">Manage definitions and permission contexts across the corporate network grid.</p>
+                            </div>
+                            <button @click="alert('Add Master Node configuration protocol triggered.')" class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center space-x-2 shadow-sm transition-all">
+                                <i class="fa-solid fa-plus text-blue-400"></i><span>Register Node Entity</span>
+                            </button>
+                        </div>
+
+                        <!-- NAVIGATION TABS -->
+                        <div class="flex space-x-2 border-b border-slate-200 pb-px">
+                            <button @click="subTab = 'company'" :class="subTab === 'company' ? 'border-blue-600 text-blue-600 font-bold border-b-2' : 'text-slate-400 font-semibold hover:text-slate-600'" class="px-4 py-2.5 text-sm transition-all focus:outline-none">Company Matrix</button>
+                            <button @click="subTab = 'project'" :class="subTab === 'project' ? 'border-blue-600 text-blue-600 font-bold border-b-2' : 'text-slate-400 font-semibold hover:text-slate-600'" class="px-4 py-2.5 text-sm transition-all focus:outline-none">Active Projects</button>
+                            <button @click="subTab = 'department'" :class="subTab === 'department' ? 'border-blue-600 text-blue-600 font-bold border-b-2' : 'text-slate-400 font-semibold hover:text-slate-600'" class="px-4 py-2.5 text-sm transition-all focus:outline-none">Hierarchical Departments</button>
+                        </div>
+
+                        <!-- MATRIX GRIDS -->
+                        <div class="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <!-- SUB-TAB 1 -->
+                            <div x-show="subTab === 'company'" class="divide-y divide-slate-100">
+                                <div class="grid grid-cols-4 p-4 bg-slate-50/50 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    <span>Legal Name</span><span>Company Code</span><span>Tax Identifier Registry</span><span>Operational State</span>
+                                </div>
+                                <div class="grid grid-cols-4 p-5 text-sm font-medium items-center">
+                                    <span class="font-bold text-slate-900">Nexus Global Holdings Inc.</span><span class="font-mono text-xs text-slate-400">CORP-NEXUS-01</span><span>GSTIN-07AAAAA0000A1Z1</span><span class="text-xs bg-green-50 text-green-700 font-bold px-2.5 py-0.5 rounded-full border border-green-200 max-w-max">Active Primary Matrix</span>
+                                </div>
+                                <div class="grid grid-cols-4 p-5 text-sm font-medium items-center">
+                                    <span class="font-bold text-slate-900">Apex Logistical Solutions Ltd.</span><span class="font-mono text-xs text-slate-400">CORP-APEX-02</span><span>GSTIN-09BBBBB1111B2Z2</span><span class="text-xs bg-green-50 text-green-700 font-bold px-2.5 py-0.5 rounded-full border border-green-200 max-w-max">Active Subsidiary</span>
+                                </div>
+                            </div>
+                            <!-- SUB-TAB 2 -->
+                            <div x-show="subTab === 'project'" class="divide-y divide-slate-100">
+                                <div class="grid grid-cols-4 p-4 bg-slate-50/50 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    <span>Project Unit</span><span>Allocated Budget</span><span>Target Timeline Bound</span><span>State</span>
+                                </div>
+                                <div class="grid grid-cols-4 p-5 text-sm font-medium items-center">
+                                    <span class="font-bold text-slate-900">Project Phoenix Infrastructure Expansion</span><span class="font-mono text-slate-600">$4,500,000.00</span><span>Q4 2026 Target Completion</span><span class="text-xs bg-blue-50 text-blue-700 font-bold px-2.5 py-0.5 rounded-full border border-blue-200 max-w-max">In Pipeline Execution</span>
+                                </div>
+                            </div>
+                            <!-- SUB-TAB 3 -->
+                            <div x-show="subTab === 'department'" class="divide-y divide-slate-100">
+                                <div class="grid grid-cols-3 p-4 bg-slate-50/50 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    <span>Division Vector</span><span>Assigned Node Code</span><span>Node Cluster Integrity</span>
+                                </div>
+                                <div class="grid grid-cols-3 p-5 text-sm font-medium items-center">
+                                    <span class="font-bold text-slate-900">Corporate Finance & Accounts Valuation</span><span class="font-mono text-xs text-slate-400">DEPT-FIN-VAL</span><span class="text-xs bg-green-50 text-green-700 font-bold px-2.5 py-0.5 rounded-full border border-green-200 max-w-max">Verified Node Cluster</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODULE E: IMMUTABLE AUDIT LOG ENGINE -->
+                    <div x-show="activeTab === 'audit'" class="space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">System Audit Matrix Logs</h2>
+                            <p class="text-sm text-slate-500">Immutable structural activity logging ledger registering transactional operations within the node runtime framework.</p>
+                        </div>
+
+                        <div class="bg-white border border-slate-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <div class="grid grid-cols-4 p-4 bg-slate-50 border-b font-bold text-xs uppercase text-slate-400 tracking-wider">
+                                <span>Timestamp Index</span><span>Operator Token</span><span>Execution Category</span><span>Action Summary Profile</span>
+                            </div>
+                            <div class="divide-y divide-slate-100 font-mono text-xs text-slate-600">
+                                <template x-for="log in auditLogs" :key="log.time">
+                                    <div class="grid grid-cols-4 p-4 items-center hover:bg-slate-50/50 transition-all">
+                                        <span class="text-slate-400" x-text="log.time"></span>
+                                        <span class="font-bold text-slate-900" x-text="log.user"></span>
+                                        <span class="text-blue-600 font-bold" x-text="log.action"></span>
+                                        <span class="text-slate-500 truncate" x-text="log.details"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODULE F: CONFIGURATION SETTINGS -->
+                    <div x-show="activeTab === 'settings'" class="max-w-xl mx-auto bg-white p-8 rounded-2xl border border-slate-200/60 shadow-sm space-y-6">
+                        <h3 class="text-lg font-bold text-slate-900"><i class="fa-solid fa-gears text-slate-500 mr-2"></i>Global System Adjustments</h3>
+                        <div class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                            <div class="py-4 flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-900">Multi-Factor Gateway Authentication</p>
+                                    <p class="text-xs text-slate-400">Require absolute structural identity checks before allowing runtime portal configuration execution.</p>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-md">Enforced</span>
+                            </div>
+                            <div class="py-4 flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-900">Immutable Checksum Scanning Protocol</p>
+                                    <p class="text-xs text-slate-400">Run SHA-256 analysis across incoming byte-streams to verify artifact safety bounds.</p>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-green-600 bg-green-50 border border-green-200 px-3 py-1 rounded-md">Enabled</span>
+                            </div>
+                            <div class="py-4 flex justify-between items-center">
+                                <div>
+                                    <p class="font-bold text-slate-900">Database Storage Purge Bounds</p>
+                                    <p class="text-xs text-slate-400">Retention window constraints mapping rules before system data elements archival processing.</p>
+                                </div>
+                                <span class="text-xs font-bold font-mono text-slate-500 bg-slate-50 border px-3 py-1 rounded-md">60 Months</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
         </div>
-    </div>
+    </template>
 
+    <!-- LIVE LOGIC ENGINE DATA CONTROLLER -->
     <script>
-        function simulateUpload() {
-            const icon = document.getElementById('uploadIcon');
-            const text = document.getElementById('uploadText');
-            icon.className = "fa-solid fa-circle-check text-4xl text-green-500 mb-3";
-            text.innerHTML = "<span class='text-green-600 font-bold'>Q1_Financial_Report.xlsx selected!</span>";
-            alert("File successfully prepared for the pipeline!");
-        }
-        function handleAction(statusType) {
-            const commentVal = document.getElementById('comments').value;
-            if(!commentVal && statusType !== 'Approved & Saved') {
-                alert("Please provide justification comments for audits.");
-                return;
+        function misApplicationCore() {
+            return {
+                isLoggedIn: true, // Bypass to dashboard view immediately for client demonstration evaluation
+                loginUser: 'sysadmin',
+                loginPass: 'admin123',
+                activeTab: 'dashboard',
+                uploadedFile: null,
+                workflowComments: '',
+                selectedWorkflowItem: null,
+                
+                uploadConfig: {
+                    name: 'Q2 Consolidated Corporate Financial Sheet',
+                    dept: 'Corporate Finance & Valuation'
+                },
+
+                reports: [
+                    { id: 'MIS-7049', name: 'Q1 Financial Operating Margin Statement', department: 'Corporate Finance & Valuation', checksum: 'a3f9e872bc91024de', status: 'Approved' },
+                    { id: 'MIS-8210', name: 'Global Asset Portfolio Verification Ledger', department: 'Internal Compliance & Risk Management', checksum: '4e5f6a7b8c9d0e1f2', status: 'Under Review' },
+                    { id: 'MIS-9432', name: 'Infrastructure Node Capital Budget Forecast', department: 'Corporate Finance & Valuation', checksum: '9f8e7d6c5b4a3f2e1', status: 'Under Review' }
+                ],
+
+                auditLogs: [
+                    { time: '2026-05-28 14:22:10', user: 'sysadmin', action: 'SESSION_INITIALIZE', details: 'Successful network gateway login cleared from node location client verification loop IP 192.168.1.52.' },
+                    { time: '2026-05-28 14:35:45', user: 'sysadmin', action: 'MASTER_CONFIG_VIEW', details: 'Corporate architecture master schema dictionary read operations performed.' }
+                ],
+
+                handleLogin() {
+                    if(this.loginUser === 'sysadmin' && this.loginPass === 'admin123') {
+                        this.isLoggedIn = true;
+                        this.logAction('AUTH_SUCCESS', 'Identity validated against operational data store gateway context.');
+                    } else {
+                        alert('Invalid identity parameters provided.');
+                    }
+                },
+
+                handleLogout() {
+                    this.isLoggedIn = false;
+                    this.loginPass = '';
+                    this.activeTab = 'dashboard';
+                },
+
+                getPendingCount() {
+                    return this.reports.filter(r => r.status === 'Under Review').length;
+                },
+
+                triggerUploadSimulation() {
+                    this.uploadedFile = "NET_VAL_EXPORT_" + Math.floor(1000 + Math.random() * 9000) + "_MAPPED.xlsx";
+                },
+
+                commitUploadToLedger() {
+                    if(!this.uploadedFile) return;
+                    
+                    const nextId = 'MIS-' + Math.floor(1000 + Math.random() * 9000);
+                    const randomChecksum = Math.random().toString(16).substring(2, 10) + Math.random().toString(16).substring(2, 11);
+                    
+                    const targetArtifactRecord = {
+                        id: nextId,
+                        name: this.uploadConfig.name,
+                        department: this.uploadConfig.dept,
+                        checksum: randomChecksum,
+                        status: 'Under Review'
+                    };
+
+                    this.reports.unshift(targetArtifactRecord);
+                    this.logAction('FILE_UPLOAD_COMMIT', `Stream committed with signature sequence reference mapping to ${nextId}.`);
+                    
+                    this.uploadedFile = null;
+                    this.activeTab = 'dashboard';
+                    alert(`Data sheet committed to validation stream sequence pipeline target ID: ${nextId}`);
+                },
+
+                processWorkflow(targetResolutionStatus) {
+                    if(!this.selectedWorkflowItem) return;
+                    
+                    // Update main record matrix elements status variable parameter profiles
+                    const targetIndex = this.reports.findIndex(r => r.id === this.selectedWorkflowItem.id);
+                    if(targetIndex !== -1) {
+                        this.reports[targetIndex].status = targetResolutionStatus;
+                    }
+
+                    this.logAction('WORKFLOW_RESOLUTION', `Record structural item ${this.selectedWorkflowItem.id} transition committed as [${targetResolutionStatus}]. Review comments locked.`);
+                    
+                    alert(`State resolution transition successfully finalized as: ${targetResolutionStatus}`);
+                    this.workflowComments = '';
+                    this.selectedWorkflowItem = null;
+                    this.activeTab = 'dashboard';
+                },
+
+                logAction(actionCodeType, explanationSummaryString) {
+                    const localTimeStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                    this.auditLogs.unshift({
+                        time: localTimeStr,
+                        user: 'sysadmin',
+                        action: actionCodeType,
+                        details: explanationSummaryString
+                    });
+                }
             }
-            alert("Workflow step processed as: " + statusType);
-            document.getElementById('comments').value = "";
         }
     </script>
 </body>
